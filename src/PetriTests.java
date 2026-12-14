@@ -8,6 +8,16 @@ public class PetriTests {
 //1
         check("Microbe creation", microbe != null);
 
+        Microbe parent = new Microbe("Parent", "Bacteria", 80, 2.0);
+        Microbe daughter = parent.divide();
+
+        check("Microbe division", daughter != null
+                && parent.getEnergy() == 40
+                && daughter.getEnergy() == 40);
+
+        check("Daughter generation increases",
+                daughter != null && daughter.getGeneration() == 2);
+
         boolean ate = microbe.eat(20);
 //2
         check("Eating increases energy", ate && microbe.getEnergy() == 70);
@@ -31,11 +41,26 @@ public class PetriTests {
         boolean added = dish.add(microbe);
 //7
         check("Adding microbe to dish", added && dish.getCount() == 1);
+        check("Strongest microbe is selected",
+                dish.strongest() == microbe);
+                
+        PetriDish tickDish = new PetriDish("Tick Lab", 5);
+        tickDish.add(new Microbe("Ready", "Bacteria", 90, 1.0));
+        int divisions = tickDish.tick();
+
+        check("Tick increases tick number",
+                tickDish.getTickNumber() == 1);
+
+        check("Tick creates daughter microbe",
+                divisions == 1 && tickDish.getCount() == 2);        
 
         dish.add(new Microbe("A", "Bacteria", 50, 1.0));
         dish.add(new Microbe("B", "Amoeba", 50, 1.0));
         dish.add(new Microbe("C", "Bacteria", 50, 1.0));
         dish.add(new Microbe("D", "Amoeba", 50, 1.0));
+
+        check("Average energy calculation",
+                dish.averageEnergy() == 60.0);
 
         boolean fullRejected = !dish.add(new Microbe("Extra", "Bacteria", 50, 1.0));
 //8
